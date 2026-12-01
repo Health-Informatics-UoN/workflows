@@ -421,6 +421,14 @@ def test_a_github_error_fails_fetch_with_a_clear_message(shas, monkeypatch, caps
     assert "::error::GitHub API: GET /repos/org/repo/pulls/7 gave HTTP 500: boom" in output
 
 
+def test_an_error_of_more_than_one_line_stays_in_one_annotation(shas, monkeypatch, capsys):
+    monkeypatch.setattr(cr, "transport", httpx.MockTransport(
+        lambda request: httpx.Response(500, text="line 1\r\nline 2 is 100%")))
+    status, output = run("fetch", capsys)
+    assert status == 1
+    assert "HTTP 500: line 1%0D%0Aline 2 is 100%25\n" in output
+
+
 # --- review -----------------------------------------------------------------------------------
 
 @pytest.fixture

@@ -575,15 +575,22 @@ def main(argv: list[str] | None = None) -> None:
     try:
         COMMANDS[args.command]()
     except Error as e:
-        print(f"::error::{e}")
+        print_error(str(e))
         raise SystemExit(1)
     except httpx.HTTPStatusError as e:
-        print(f"::error::GitHub API: {e.request.method} {e.request.url.path} gave "
-              f"HTTP {e.response.status_code}: {e.response.text[:300]}")
+        print_error(f"GitHub API: {e.request.method} {e.request.url.path} gave "
+                    f"HTTP {e.response.status_code}: {e.response.text[:300]}")
         raise SystemExit(1)
     except httpx.HTTPError as e:
-        print(f"::error::GitHub API: {e}")
+        print_error(f"GitHub API: {e}")
         raise SystemExit(1)
+
+
+def print_error(message: str) -> None:
+    """Print message as a GitHub Actions error annotation. %0A keeps a message of more
+    than one line (for example, an API response) in one annotation."""
+    print("::error::" + message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"),
+          flush=True)
 
 
 if __name__ == "__main__":

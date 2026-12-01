@@ -1,9 +1,7 @@
 # This workflow runs the unit tests for the actions in .github/actions. It is a
 # self-check, not a reusable workflow. The tests need no secrets: the Claude review tests
-# use fake gh and claude commands, and the gateway-publish tests mock the Gateway and TRASER.
-# This workflow runs the unit tests for the Claude review action. It is
-# a self-check, not a reusable workflow. The tests use a fake GitHub and a fake Claude
-# Code, so they need no secrets.
+# use a fake GitHub and a fake Claude Code, and the gateway-publish tests mock the Gateway
+# and TRASER.
 name: Action Tests
 
 on:
@@ -24,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  claude-review:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
