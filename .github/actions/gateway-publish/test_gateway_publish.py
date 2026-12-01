@@ -151,10 +151,3 @@ def test_push_needs_dataset_id(dataset, gateway, capsys):
         gp.main(["push", str(dataset), "--version", "1.0.0", *URLS])
     assert "::error::gateway.yaml has no dataset_id" in capsys.readouterr().out
 
-
-def test_dry_run_sends_nothing(dataset, gateway, monkeypatch, capsys):
-    monkeypatch.delenv("GATEWAY_APP_ID")
-    (dataset / "gateway" / "gateway.yaml").write_text(GATEWAY.replace("dataset_id: null", "dataset_id: 5"))
-    gp.main(["push", str(dataset), "--version", "2.0.0", "--dry-run", "--skip-traser", *URLS])
-    assert "PUT https://gateway.test/api/v3/teams/74/datasets/5" in capsys.readouterr().out
-    assert gateway.requests == []

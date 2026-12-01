@@ -24,7 +24,6 @@ Gateway API notes (HDR UK's integration docs describe a retired API):
 """
 
 import argparse
-import json
 import os
 import re
 import sys
@@ -251,10 +250,6 @@ def push(args: argparse.Namespace) -> None:
         raise Error("gateway.yaml has no dataset_id: run `create` once and commit gateway.yaml")
     status = args.status or gateway.get("status") or "DRAFT"
     team = gateway["team_id"]
-    if args.dry_run:
-        print(f"DRY RUN: PUT {args.gateway_url}/v3/teams/{team}/datasets/{dataset_id}")
-        print(json.dumps(body(payload, status), indent=2, ensure_ascii=False))
-        return
     with gateway_client(args.gateway_url) as client:
         before, _ = latest(client, team, dataset_id)
         # Not retried: a retry could add a second version.
@@ -272,7 +267,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--schema", type=Path, help="LinkML schema (default: the only *.yaml in DIR, else DIR/schemas)")
     parser.add_argument("--version", help="metadata version, major.minor.patch; required for create and push")
     parser.add_argument("--status", choices=STATUSES, help="default: gateway.yaml's status, else DRAFT")
-    parser.add_argument("--dry-run", action="store_true", help="push: print the request instead of sending it")
     parser.add_argument("--gateway-url", required=True, help="Gateway API base URL, e.g. https://api.healthdatagateway.org/api")
     parser.add_argument("--traser-url", required=True, help="TRASER base URL")
     parser.add_argument("--skip-traser", action="store_true")
