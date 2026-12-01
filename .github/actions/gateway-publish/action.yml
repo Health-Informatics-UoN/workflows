@@ -1,7 +1,8 @@
 name: HDR UK Gateway publish
 description: >-
   Builds HDR UK Gateway metadata from a dataset repo's LinkML schema and gateway/ files,
-  validates it with TRASER, and with `command: push` sends it to the dataset. Used by .github/workflows/gateway.yml; see gateway_publish.py for details.
+  validates it with TRASER, and with `command: push` sends it to the
+  dataset. Used by .github/workflows/gateway.yml; see gateway_publish.py for details.
 
 inputs:
   command:

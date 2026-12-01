@@ -82,5 +82,5 @@ Secrets `GATEWAY_APP_ID` and `GATEWAY_CLIENT_ID` are needed only to publish or c
 
 - **Run it only through this workflow**, not from your machine: the `gateway` environment's approval is the check before anything reaches the Gateway.
 - **The repository is the only way to change the dataset.** The Gateway doesn't allow editing a dataset managed by an integration in its web UI, including its status. Every change to the metadata or the status goes through a PR and a release.
-- **Each release replaces the dataset's latest version on the Gateway**, keeping its version number; the release version is in the metadata's `version` field. After publishing, the job reads the dataset back and fails unless the status and title are as expected.
+- **Every release overwrites the Gateway's latest version** of the dataset. After publishing, the job reads the dataset back and fails unless the title matches.
 - **To make a dataset public, or take it back to draft**, change `status` in `gateway.yaml` in a PR; the next release applies it.

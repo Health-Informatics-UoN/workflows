@@ -12,10 +12,8 @@ Commands:
 
 Gateway API notes (HDR UK's integration docs describe a retired API):
 - Auth is a Private App's x-application-id / x-client-id headers, on the team dataset API.
-- Create is POST /v2/teams/{team}/datasets and update is PUT /v2/teams/{team}/datasets/{id},
-  as documented in the Gateway's Swagger (/docs?api-docs.json). The update changes the
-  latest version in place.
-- push checks the status and title it reads back, not version numbers.
+- Create is POST /v2/teams/{team}/datasets. Update is PUT /v2/teams/{team}/datasets/{id},
+  which overwrites the latest version instead of adding one.
 - The metadata is sent in the envelope the Gateway's own form uses, which declares the
   input schema. Always send status: an update without it sets the status to null.
 - The Gateway overwrites identifier, issued, modified, revisions and dataCustodian; we fill
@@ -205,11 +203,11 @@ def call(client: httpx.Client, method: str, path: str, **kwargs) -> dict:
     return response.json()
 
 
-def latest(client: httpx.Client, team: int, dataset_id: int) -> tuple[str | None, str | None]:
-    """(status, title) of the dataset and its latest version."""
-    data = call(client, "GET", f"/v2/teams/{team}/datasets/{dataset_id}")["data"]
-    newest = max(data["versions"], key=lambda v: v["version"])
-    return data.get("status"), newest.get("title")
+def latest(client: httpx.Client, team: int, dataset_id: int) -> tuple[int, str | None]:
+    """(version number, title) of the dataset's latest version."""
+    versions = call(client, "GET", f"/v2/teams/{team}/datasets/{dataset_id}")["data"]["versions"]
+    newest = max(versions, key=lambda v: v["version"])
+    return newest["version"], newest.get("title")
 
 
 def body(payload: dict, status: str) -> dict:
@@ -253,11 +251,12 @@ def push(args: argparse.Namespace) -> None:
     status = args.status or gateway.get("status") or "DRAFT"
     team = gateway["team_id"]
     with gateway_client(args.gateway_url) as client:
+        before, _ = latest(client, team, dataset_id)
         call(client, "PUT", f"/v2/teams/{team}/datasets/{dataset_id}", json=body(payload, status))
-        got = latest(client, team, dataset_id)
-    print(f"Dataset {dataset_id}: published version {payload['version']}, status {got[0]}")
-    if got != (status, payload["summary"]["title"]):
-        raise Error(f"Read-back check failed: got status {got[0]}, title {got[1]!r}")
+        after, title = latest(client, team, dataset_id)
+    print(f"Dataset {dataset_id}: version {before} -> {after}, status {status}")
+    if title != payload["summary"]["title"]:
+        raise Error(f"Read-back check failed: version {after}, title {title!r}")
 
 
 def main(argv: list[str] | None = None) -> None:

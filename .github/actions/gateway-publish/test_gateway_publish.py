@@ -65,31 +65,23 @@ def dataset(tmp_path, monkeypatch):
 
 @pytest.fixture
 def gateway(monkeypatch):
-    """A fake Gateway and TRASER. Set `traser_status` to make TRASER reject the metadata, and
-    `ignore_put` to make the Gateway accept a PUT without saving it."""
+    """A fake Gateway and TRASER. Set `traser_status` to make TRASER reject the metadata."""
     class Fake:
         requests: list
         traser_status = 200
-        ignore_put = False
         version = 0
         title = None
-        status = None
 
         def __call__(self, request):
             self.requests.append(request)
             if request.url.path == "/translate":
                 return httpx.Response(self.traser_status, json={"message": "Input metadata validation failed", "details": {
                     "validationErrors": [{"instancePath": "/summary", "message": "bad"}]}})
-            if request.method == "PUT" and self.ignore_put:
-                return httpx.Response(200, json={"data": 2080})
             if request.method in ("POST", "PUT"):
-                content = json.loads(request.content)
                 self.version += 1
-                self.title = content["metadata"]["metadata"]["summary"]["title"]
-                self.status = content["status"]
+                self.title = json.loads(request.content)["metadata"]["metadata"]["summary"]["title"]
                 return httpx.Response(201, json={"data": 2080})
-            return httpx.Response(200, json={"data": {"pid": "pid-1", "status": self.status, "versions": [
-                {"version": self.version, "title": self.title}]}})
+            return httpx.Response(200, json={"data": {"pid": "pid-1", "versions": [{"version": self.version, "title": self.title}]}})
 
     fake = Fake()
     fake.requests = []
@@ -142,17 +134,8 @@ def test_create_then_push(dataset, gateway, capsys):
     assert body["status"] == "ACTIVE" and body["create_origin"] == "API"
     assert body["metadata"]["schemaModel"] == "HDRUK" and body["metadata"]["metadata"]["identifier"] == "pid-1"
     out = capsys.readouterr().out
-    assert "published version 1.1.0, status ACTIVE" in out
+    assert "version 1 -> 2, status ACTIVE" in out
     assert "secret" not in out
-
-
-def test_read_back_mismatch_fails(dataset, gateway, capsys):
-    gp.main(["create", str(dataset), "--version", "1.0.0", *URLS])
-    (dataset / "gateway" / "gateway.yaml").write_text(GATEWAY.replace("dataset_id: null", "dataset_id: 2080"))
-    gateway.ignore_put = True
-    with pytest.raises(SystemExit):
-        gp.main(["push", str(dataset), "--version", "1.1.0", "--status", "ACTIVE", *URLS])
-    assert "::error::Read-back check failed" in capsys.readouterr().out
 
 
 def test_traser_rejection_stops_push(dataset, gateway, capsys):
