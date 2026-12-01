@@ -83,7 +83,8 @@ Situations the action and the reusable workflow handle, and what you see. Most h
 | A finding is on a line that isn't in the diff, or in a deleted or unknown file | It goes in the summary, under "Findings that could not be attached to a diff line". |
 | A finding covers lines in two different hunks, or its start is after its end | It's posted on its last line only. |
 | GitHub rejects the review | Every finding goes in the summary, without the hidden marker, and the run gives a warning. |
-| A file name has a space or unusual characters (`my notes.txt`, `café.py`) | Comments attach as normal: the name is decoded from the diff. |
+| A file name has a space (`my notes.txt`) | Comments attach as normal. |
+| A file name has special characters (`café.py`, `£ costs.csv`, `report_2026–27.docx`) | Findings on that file go in the summary, not inline. Git quotes such names in the diff, and the action doesn't decode them, because our standards don't allow special characters in file names. Special characters are anything other than ASCII letters, digits, spaces and `-_./`, and also `"` and `\`. |
 | An earlier summary exists | The new summary is posted first, then old summaries from the same account are deleted. Other people's and other bots' comments, and quotes of a summary, are kept. If a delete fails, the run gives a warning. |
 
 **Earlier findings**

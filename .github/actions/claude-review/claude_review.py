@@ -373,29 +373,6 @@ def review() -> None:
 
 # --- post ----------------------------------------------------------------------------------
 
-def unquote(name: str) -> str:
-    """Git quotes a file name with unusual characters and writes them as backslash codes,
-    for example "b/caf\\303\\251.py" for café.py. Change it back: \\NNN is one byte in
-    octal, \\t and \\n are a TAB and a new line, and a backslash before another character
-    is that character."""
-    if not (len(name) >= 2 and name.startswith('"') and name.endswith('"')):
-        return name
-    quoted, out, i = name[1:-1], bytearray(), 0
-    while i < len(quoted):
-        char = quoted[i]
-        if char != "\\":
-            out += char.encode()
-            i += 1
-        elif quoted[i + 1:i + 2] and quoted[i + 1] in "01234567":
-            out.append(int(quoted[i + 1:i + 4], 8))
-            i += 4
-        else:
-            following = quoted[i + 1:i + 2]
-            out += {"t": "\t", "n": "\n"}.get(following, following).encode()
-            i += 2
-    return out.decode("utf-8", errors="replace")
-
-
 def commentable_lines(diff: str) -> dict[str, dict[int, int]]:
     """{path: {new line: hunk number}} for each line that can have a review comment.
 
@@ -412,6 +389,10 @@ def commentable_lines(diff: str) -> dict[str, dict[int, int]]:
     In a hunk, a removed line "-- x" shows as "--- x" and an added line "++ x" as
     "+++ x", so "+++" is a file name only before the first hunk of a file. If a name has
     a space, Git adds a TAB after it on the "+++" line.
+
+    Git quotes a name with special characters, for example "b/caf\\303\\251.py" for
+    café.py. Such names are not decoded (file names don't have special characters), so
+    findings on those files go in the summary. See README.md, "What happens when…".
     """
     lines: dict[str, dict[int, int]] = {}
     path: str | None = None
@@ -422,7 +403,7 @@ def commentable_lines(diff: str) -> dict[str, dict[int, int]]:
         elif not in_hunk and text.startswith("+++ "):
             name = text[4:]
             # "+++ /dev/null" is a deleted file: it has no lines for comments.
-            path = None if name == "/dev/null" else unquote(name.removesuffix("\t"))[2:]
+            path = None if name == "/dev/null" else name.removesuffix("\t")[2:]
         elif text.startswith("@@ "):
             in_hunk, hunk = True, hunk + 1
             match = re.search(r"\+(\d+)", text)

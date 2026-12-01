@@ -23,7 +23,8 @@ WORKFLOW = ACTION_DIR.parent.parent / "workflows" / "claude-review.yml"
 #           (\x20 is the space of the blank context line, which editors would remove.)
 #   old.txt is deleted, so it can't have comments.
 #   "my notes.txt" is new, with a space in its name, so Git adds a TAB after the name.
-#   café.py has a name that Git quotes with backslash codes ("b/caf\303\251.py").
+#   café.py has a name that Git quotes with backslash codes ("b/caf\303\251.py"). The
+#           name isn't decoded, so its lines can't have comments.
 DIFF = """\
 diff --git a/app.py b/app.py
 index 111..222 100644
@@ -564,19 +565,8 @@ def test_commentable_lines_of_the_sample_diff():
     assert cr.commentable_lines(DIFF) == {
         "app.py": {1: 1, 2: 1, 3: 1, 4: 1, 21: 2, 22: 2, 23: 2, 24: 2},
         "my notes.txt": {1: 4},  # old.txt has hunk 3
-        "café.py": {1: 5},
+        '/caf\\303\\251.py"': {1: 5},  # quoted name, not decoded
     }
-
-
-@pytest.mark.parametrize("quoted, name", [
-    ('"b/caf\\303\\251.py"', "b/café.py"),
-    ('"b/tab\\there"', "b/tab\there"),
-    ('"b/quote\\"d"', 'b/quote"d'),
-    ('"b/back\\\\slash"', "b/back\\slash"),
-    ("b/plain.py", "b/plain.py"),
-])
-def test_unquote(quoted, name):
-    assert cr.unquote(quoted) == name
 
 
 # --- post ---------------------------------------------------------------------------------
@@ -687,10 +677,13 @@ def test_a_file_name_with_a_space_can_be_commented_on(pr, runner, capsys):
     assert posted_review(pr)["comments"][0]["path"] == "my notes.txt"
 
 
-def test_a_file_name_git_quotes_can_be_commented_on(pr, runner, capsys):
+def test_a_finding_on_a_file_name_git_quotes_goes_in_the_summary(pr, runner, capsys):
     write_review(runner, [{"path": "café.py", "line": 1, "body": "Accent"}])
     assert run("post", capsys)[0] == 0
-    assert posted_review(pr)["comments"][0]["path"] == "café.py"
+    assert pr.calls("POST", "/reviews") == []
+    summary = posted_summary(pr)
+    assert "could not be attached" in summary
+    assert "Accent" in summary
 
 
 def test_if_github_rejects_the_review_every_finding_goes_in_the_summary(pr, runner, capsys):
