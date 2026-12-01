@@ -71,7 +71,6 @@ The metadata combines the LinkML schema (tables, columns and permitted values) w
 | `dataset-dir` | `.` | Directory holding `gateway/`. |
 | `schema` | the only `*.yaml` in `dataset-dir`, else in `dataset-dir/schemas` | LinkML schema. |
 | `status` | `status` in `gateway.yaml` | `DRAFT` or `ACTIVE`. |
-| `dry-run` | `false` | Print the publish request instead of sending it. |
 | `environment` | `gateway` | GitHub environment for the publish and create job. |
 | `base-url` | `https://api.healthdatagateway.org/api` | Gateway API base URL. |
 | `traser` | `true` | Validate with TRASER; `false` skips validation. |
