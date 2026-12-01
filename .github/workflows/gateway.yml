@@ -1,5 +1,5 @@
 # Validates a dataset repo's HDR UK Gateway metadata and, with `publish: true`, publishes
-# it as a new version of the dataset. Call it without inputs on pull requests (no secrets
+# it to the dataset. Call it without inputs on pull requests (no secrets
 # needed), with `publish: true` after semantic-release creates a release, and once with
 # `create: true` from a manual workflow to create the dataset. See docs/workflows/gateway.md.
 name: HDR UK Gateway
