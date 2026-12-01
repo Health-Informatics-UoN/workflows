@@ -26,7 +26,7 @@ inputs:
     default: "25"
   max-lines:
     description: Skip PRs with more changed lines (additions + deletions) than this.
-    default: "2000"
+    default: "1500"
   effort:
     description: How much Claude thinks (low, medium, high, xhigh or max). Higher finds more, and costs more.
     default: high
@@ -38,7 +38,11 @@ runs:
     # --project, uv reads its settings from this action's folder, so a uv.toml or
     # .python-version in the PR's checkout is ignored.
     - name: Set up uv
-      uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      with:
+        # Read uv settings (such as required-version) from this action, not the
+        # checkout of the repository that runs it.
+        working-directory: ${{ github.action_path }}
 
     - name: Check PR size
       id: size

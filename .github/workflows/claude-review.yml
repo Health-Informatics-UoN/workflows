@@ -22,7 +22,7 @@ on:
       max-lines:
         description: Skip PRs with more changed lines (additions + deletions) than this.
         type: number
-        default: 4000
+        default: 1500
       max-turns:
         description: Maximum number of Claude turns per review; limits cost.
         type: number

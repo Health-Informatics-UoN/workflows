@@ -898,7 +898,7 @@ def test_the_workflow_and_the_action_have_the_same_default(name):
     assert str(workflow) == str(action)
 
 
-def test_the_defaults_are_2000_lines_and_25_turns():
+def test_the_defaults_are_1500_lines_and_25_turns():
     action = inputs(ACTION_DIR / "action.yml")
-    assert str(action["max-lines"]["default"]) == "2000"
+    assert str(action["max-lines"]["default"]) == "1500"
     assert str(action["max-turns"]["default"]) == "25"

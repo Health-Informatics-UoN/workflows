@@ -66,7 +66,7 @@ If your organisation allows only selected actions, allow the ones the workflow u
 | Input       | Default             | Description |
 |-------------|---------------------|-------------|
 | `model`     | `claude-opus-5-5`   | Claude model. `claude-sonnet-5-5` costs about half as much. |
-| `max-lines` | `2000`              | Skip pull requests with more changed lines (additions + deletions). Lockfiles count. |
+| `max-lines` | `1500`              | Skip pull requests with more changed lines (additions + deletions). Lockfiles count. |
 | `max-turns` | `25`                | Maximum Claude turns per review. Raise it with `max-lines`: running out of turns fails the review. |
 | `effort`    | `high`              | `low`, `medium`, `high`, `xhigh` or `max`. Higher finds more issues per review, and costs more. |
 | `label`     | `claude-review`     | Label that requests a review. |
