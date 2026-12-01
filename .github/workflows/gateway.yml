@@ -31,10 +31,6 @@ on:
         description: DRAFT or ACTIVE. Default the status in gateway.yaml.
         type: string
         default: ""
-      dry-run:
-        description: Print the publish request instead of sending it.
-        type: boolean
-        default: false
       environment:
         description: GitHub environment for the publish and create job; give it required reviewers.
         type: string
@@ -52,7 +48,7 @@ on:
         type: string
         default: https://hdr-gateway-traser-dev-qmnkcg5qjq-ew.a.run.app
     secrets:
-      # Optional so PR checks and dry runs work without them. With `secrets: inherit` the
+      # Optional so PR checks work without them. With `secrets: inherit` the
       # publish job uses the environment's secrets of these names.
       GATEWAY_APP_ID:
         required: false
@@ -113,7 +109,6 @@ jobs:
           schema: ${{ inputs.schema }}
           version: ${{ inputs.version }}
           status: ${{ inputs.status }}
-          dry-run: ${{ inputs.dry-run }}
           base-url: ${{ inputs.base-url }}
           traser: ${{ inputs.traser }}
           traser-url: ${{ inputs.traser-url }}

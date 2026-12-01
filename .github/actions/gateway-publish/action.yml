@@ -20,9 +20,6 @@ inputs:
   status:
     description: DRAFT or ACTIVE. Default the status in gateway.yaml.
     default: ""
-  dry-run:
-    description: Print the request instead of sending it.
-    default: "false"
   traser:
     description: Validate with TRASER. false skips validation.
     default: "true"
@@ -55,7 +52,6 @@ runs:
         SCHEMA: ${{ inputs.schema }}
         VERSION: ${{ inputs.version }}
         STATUS: ${{ inputs.status }}
-        DRY_RUN: ${{ inputs.dry-run }}
         TRASER: ${{ inputs.traser }}
         TRASER_URL: ${{ inputs.traser-url }}
         GATEWAY_URL: ${{ inputs.base-url }}
@@ -66,7 +62,6 @@ runs:
         if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
         if [ -n "$SCHEMA" ]; then args+=(--schema "$SCHEMA"); fi
         if [ -n "$STATUS" ]; then args+=(--status "$STATUS"); fi
-        if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
         if [ "$TRASER" != "true" ]; then args+=(--skip-traser); fi
         uv run --quiet --frozen --no-dev --project "$GITHUB_ACTION_PATH" \
           python "$GITHUB_ACTION_PATH/gateway_publish.py" "${args[@]}"
