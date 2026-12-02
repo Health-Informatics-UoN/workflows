@@ -1,6 +1,7 @@
 # This workflow runs the unit tests for the actions in .github/actions. It is a
 # self-check, not a reusable workflow. The tests need no secrets: the Claude review tests
-# use fake gh and claude commands, and the gateway-publish tests mock the Gateway and TRASER.
+# use a fake GitHub and a fake Claude Code, and the gateway-publish tests mock the Gateway
+# and TRASER.
 name: Action Tests
 
 on:
@@ -8,12 +9,14 @@ on:
     paths:
       - ".github/actions/**"
       - ".github/workflows/action-tests.yml"
+      - ".github/workflows/claude-review.yml"  # the defaults test reads it
   push:
     branches:
       - main
     paths:
       - ".github/actions/**"
       - ".github/workflows/action-tests.yml"
+      - ".github/workflows/claude-review.yml"  # the defaults test reads it
 
 permissions:
   contents: read
@@ -27,11 +30,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install bats
-        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
 
       - name: Run the Claude review action tests
-        run: bats .github/actions/claude-review/tests
+        working-directory: .github/actions/claude-review
+        run: uv run --frozen pytest
 
   gateway-publish:
     runs-on: ubuntu-latest

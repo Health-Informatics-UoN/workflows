@@ -42,6 +42,10 @@ runs:
     # uv installs the dependencies pinned in this action's uv.lock.
     - name: Set up uv
       uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      with:
+        # Read uv settings (such as required-version) from this action, not the
+        # checkout of the repository that runs it.
+        working-directory: ${{ github.action_path }}
 
     # Inputs reach the script as environment variables, never interpolated into the shell.
     - name: Run gateway_publish.py
