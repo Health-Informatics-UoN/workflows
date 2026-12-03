@@ -69,8 +69,6 @@ def gateway(monkeypatch):
     class Fake:
         requests: list
         traser_status = 200
-        version = 0
-        title = None
 
         def __call__(self, request):
             self.requests.append(request)
@@ -78,10 +76,8 @@ def gateway(monkeypatch):
                 return httpx.Response(self.traser_status, json={"message": "Input metadata validation failed", "details": {
                     "validationErrors": [{"instancePath": "/summary", "message": "bad"}]}})
             if request.method in ("POST", "PUT"):
-                self.version += 1
-                self.title = json.loads(request.content)["metadata"]["metadata"]["summary"]["title"]
                 return httpx.Response(201, json={"data": 2080})
-            return httpx.Response(200, json={"data": {"pid": "pid-1", "versions": [{"version": self.version, "title": self.title}]}})
+            return httpx.Response(200, json={"data": {"pid": "pid-1"}})
 
     fake = Fake()
     fake.requests = []
@@ -129,12 +125,12 @@ def test_create_then_push(dataset, gateway, capsys):
 
     gp.main(["push", str(dataset), "--version", "1.1.0", "--status", "ACTIVE", *URLS])
     put = next(r for r in gateway.requests if r.method == "PUT")
-    assert put.url.path == "/api/v3/teams/74/datasets/2080"
+    assert put.url.path == "/api/v2/teams/74/datasets/2080"
     body = json.loads(put.content)
     assert body["status"] == "ACTIVE" and body["create_origin"] == "API"
     assert body["metadata"]["schemaModel"] == "HDRUK" and body["metadata"]["metadata"]["identifier"] == "pid-1"
     out = capsys.readouterr().out
-    assert "version 1 -> 2, status ACTIVE" in out
+    assert "updated to 1.1.0, status ACTIVE" in out
     assert "secret" not in out
 
 

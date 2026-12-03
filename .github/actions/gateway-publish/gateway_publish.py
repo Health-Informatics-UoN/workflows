@@ -8,12 +8,12 @@ The payload (HDRUK 4.1.0) is built from a dataset directory:
 Commands:
   validate DIR             build, then check with TRASER
   create DIR --version V   once per dataset; prints the dataset_id and pid to add to gateway.yaml
-  push DIR --version V     validate, PUT a new version, read it back
+  push DIR --version V     validate, PUT the metadata
 
 Gateway API notes (HDR UK's integration docs describe a retired API):
 - Auth is a Private App's x-application-id / x-client-id headers, on the team dataset API.
-- Create is POST /v2/teams/{team}/datasets. Update is PUT /v3/...: the v2 PUT overwrites
-  the latest version instead of adding one.
+- Create is POST /v2/teams/{team}/datasets. Update is PUT /v2/teams/{team}/datasets/{id},
+  which overwrites the latest version instead of adding one.
 - The metadata is sent in the envelope the Gateway's own form uses, which declares the
   input schema. Always send status: an update without it sets the status to null.
 - The Gateway overwrites identifier, issued, modified, revisions and dataCustodian; we fill
@@ -203,13 +203,6 @@ def call(client: httpx.Client, method: str, path: str, **kwargs) -> dict:
     return response.json()
 
 
-def latest(client: httpx.Client, team: int, dataset_id: int) -> tuple[int, str | None]:
-    """(version number, title) of the dataset's latest version."""
-    versions = call(client, "GET", f"/v2/teams/{team}/datasets/{dataset_id}")["data"]["versions"]
-    newest = max(versions, key=lambda v: v["version"])
-    return newest["version"], newest.get("title")
-
-
 def body(payload: dict, status: str) -> dict:
     envelope = {"metadata": payload, "schemaModel": SCHEMA[0], "schemaVersion": SCHEMA[1]}
     return {"metadata": envelope, "create_origin": "API", "status": status}
@@ -243,7 +236,7 @@ def create(args: argparse.Namespace) -> None:
 
 
 def push(args: argparse.Namespace) -> None:
-    """Send the payload as a new version of the dataset, then check it arrived."""
+    """Send the payload to the dataset. A non-2xx response fails in call()."""
     payload, gateway = validate(args)
     dataset_id = gateway.get("dataset_id")
     if not dataset_id:
@@ -251,13 +244,8 @@ def push(args: argparse.Namespace) -> None:
     status = args.status or gateway.get("status") or "DRAFT"
     team = gateway["team_id"]
     with gateway_client(args.gateway_url) as client:
-        before, _ = latest(client, team, dataset_id)
-        # Not retried: a retry could add a second version.
-        call(client, "PUT", f"/v3/teams/{team}/datasets/{dataset_id}", json=body(payload, status))
-        after, title = latest(client, team, dataset_id)
-    print(f"Dataset {dataset_id}: version {before} -> {after}, status {status}")
-    if after <= before or title != payload["summary"]["title"]:
-        raise Error(f"Read-back check failed: version {after}, title {title!r}")
+        call(client, "PUT", f"/v2/teams/{team}/datasets/{dataset_id}", json=body(payload, status))
+    print(f"Dataset {dataset_id}: updated to {payload['version']}, status {status}")
 
 
 def main(argv: list[str] | None = None) -> None:
