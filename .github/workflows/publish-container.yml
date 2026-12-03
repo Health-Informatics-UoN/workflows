@@ -71,6 +71,7 @@ jobs:
   publish-container:
     runs-on: ubuntu-latest
     permissions:
+      contents: read # actions/checkout; a private repo needs it.
       packages: write
     steps:
       - name: Check out the repo

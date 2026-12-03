@@ -10,6 +10,8 @@ jobs:
     name: Run zizmor
     runs-on: ubuntu-latest
     permissions:
+      contents: read # actions/checkout; a private repo needs it.
+      actions: read # upload-sarif reads the workflow run; a private repo needs it.
       security-events: write # Required for upload-sarif (used by zizmor-action) to upload SARIF files.
     steps:
       - name: Checkout repository

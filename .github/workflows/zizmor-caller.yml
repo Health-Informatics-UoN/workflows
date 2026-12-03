@@ -10,6 +10,9 @@ permissions:
 jobs:
   dependency-review:
     uses: ./.github/workflows/zizmor.yml
+    # A called workflow gets at most the permissions given here.
     permissions:
+      contents: read
+      actions: read
       security-events: write
 
